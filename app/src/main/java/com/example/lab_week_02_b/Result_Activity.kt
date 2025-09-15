@@ -11,37 +11,41 @@ import androidx.constraintlayout.widget.ConstraintLayout
 
 class ResultActivity : AppCompatActivity() {
     companion object {
-        const val COLOR_KEY = "COLOR_KEY"
-        const val ERROR_KEY = "ERROR_KEY"
+        private const val COLOR_KEY = "COLOR_KEY"
+        private const val ERROR_KEY = "ERROR_KEY"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_result)
 
-        val colorCode = intent.getStringExtra(COLOR_KEY)
-        val backgroundScreen = findViewById<ConstraintLayout>(R.id.background_screen)
-        val resultMessage = findViewById<TextView>(R.id.color_code_result_message)
-        val backButton = findViewById<Button>(R.id.back_button)
+        if (intent != null) {
+            val colorCode = intent.getStringExtra(COLOR_KEY)
 
-        try {
-            if (!colorCode.isNullOrEmpty()) {
+            val backgroundScreen =
+                findViewById<ConstraintLayout>(R.id.background_screen)
+            try {
                 backgroundScreen.setBackgroundColor(Color.parseColor("#$colorCode"))
-                resultMessage.text = getString(
-                    R.string.color_code_result_message,
-                    colorCode.uppercase()
-                )
+            } catch (ex: IllegalArgumentException) {
+                Intent().let { errorIntent ->
+                    errorIntent.putExtra(ERROR_KEY, true)
+                    setResult(Activity.RESULT_OK, errorIntent)
+                    finish()
+                }
             }
-        } catch (ex: IllegalArgumentException) {
-            val errorIntent = Intent()
-            errorIntent.putExtra(ERROR_KEY, true)
-            setResult(Activity.RESULT_OK, errorIntent)
-            finish()
+            val resultMessage =
+                findViewById<TextView>(R.id.color_code_result_message)
+            resultMessage.text = getString(
+                R.string.color_code_result_message,
+                colorCode?.uppercase()
+            )
         }
 
-        // Back button functionality
+        // 🔹 Tambahin event listener untuk tombol Back
+        val backButton = findViewById<Button>(R.id.back_button)
         backButton.setOnClickListener {
-            finish() // simply finishes this activity and returns to the previous one
+            // tutup activity ini dan kembali ke MainActivity
+            finish()
         }
     }
 }

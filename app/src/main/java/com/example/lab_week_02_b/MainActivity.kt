@@ -10,11 +10,17 @@ import com.google.android.material.textfield.TextInputEditText
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        private const val COLOR_KEY = "COLOR_KEY"
+        private const val ERROR_KEY = "ERROR_KEY"
+    }
+
+
     // Launcher to handle result from ResultActivity
     private val startForResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { activityResult ->
             val data = activityResult.data
-            val error = data?.getBooleanExtra(ResultActivity.ERROR_KEY, false)
+            val error = data?.getBooleanExtra(ERROR_KEY, false)
             if (error == true) {
                 Toast.makeText(
                     this,
@@ -25,7 +31,7 @@ class MainActivity : AppCompatActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        super.onCreate(savedInstanceState) // ✅ harus di dalam onCreate
         setContentView(R.layout.activity_main)
 
         val submitButton: Button = findViewById(R.id.submit_button)
@@ -34,24 +40,19 @@ class MainActivity : AppCompatActivity() {
             val colorCode =
                 findViewById<TextInputEditText>(R.id.color_code_input_field).text.toString()
 
-            if (colorCode.isNotEmpty()) {
-                if (colorCode.length < 6) {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.color_code_input_wrong_length),
-                        Toast.LENGTH_LONG
-                    ).show()
-                } else {
-                    val resultIntent = Intent(this, ResultActivity::class.java)
-                    resultIntent.putExtra(ResultActivity.COLOR_KEY, colorCode)
-                    startForResult.launch(resultIntent) // ✅ Use launcher
+            if(colorCode.isNotEmpty()){
+                if (colorCode.length < 6){
+                    Toast
+                        .makeText(this, getString(R.string.color_code_input_wrong_length),
+                            Toast.LENGTH_LONG)
+                        .show()
                 }
-            } else {
-                Toast.makeText(
-                    this,
-                    getString(R.string.color_code_input_empty),
-                    Toast.LENGTH_LONG
-                ).show()
+                else{
+                    val ResultIntent = Intent(this, ResultActivity::class.java)
+                    ResultIntent.putExtra(COLOR_KEY, colorCode)
+//startActivity(ResultIntent)
+                    startForResult.launch(ResultIntent)
+                }
             }
         }
     }
